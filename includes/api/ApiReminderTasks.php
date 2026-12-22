@@ -53,19 +53,23 @@ class ApiReminderTasks extends BSApiTasksBase {
 		}
 
 		// check if user has right to delete reminders for other users
+		$isAllowed = $this->services->getPermissionManager()->userHasRight(
+			$oUser,
+			'remindereditall'
+		);
 		$aConds = [];
 		if ( $iReminderId ) {
 			$aConds['rem_id'] = $iReminderId;
-			$isAllowed = $this->services->getPermissionManager()->userHasRight(
-				$oUser,
-				'remindereditall'
-			);
-			if ( !$isAllowed ) {
-				$aConds['rem_user_id'] = $oUser->getId();
-			}
-		} else {
+		} elseif ( !empty( $pageAndType ) && $pageAndType['page'] instanceof Title ) {
 			$aConds['rem_page_id'] = $pageAndType['page']->getArticleID();
-			$aConds['rem_type'] = $pageAndType['type'];
+			$aConds['rem_type'] = (string)$pageAndType['type'];
+		} else {
+			$oResult->message = $oResult->errors[] =
+				wfMessage( 'bs-reminder-error-valid-reminder' )->text();
+			return $oResult;
+		}
+		if ( !$isAllowed ) {
+			$aConds['rem_user_id'] = $oUser->getId();
 		}
 
 		$dbr = $this->services->getDBLoadBalancer()->getConnection( DB_REPLICA );
@@ -156,6 +160,10 @@ class ApiReminderTasks extends BSApiTasksBase {
 		}
 
 		$iReminderId = false;
+		$canEditAll = $this->services->getPermissionManager()->userHasRight(
+			$oUser,
+			'remindereditall'
+		);
 		$dbr = $this->services->getDBLoadBalancer()->getConnection( DB_REPLICA );
 		// this is normally the case when clicking the reminder on a normal page
 		// (not the overview specialpage) or the edit button on the specialpage
@@ -164,7 +172,7 @@ class ApiReminderTasks extends BSApiTasksBase {
 			try {
 				$res = $dbr->select(
 					'bs_reminder',
-					'rem_page_id',
+					[ 'rem_page_id', 'rem_user_id' ],
 					[
 						'rem_id' => (int)$oTaskData->id
 					],
@@ -184,6 +192,11 @@ class ApiReminderTasks extends BSApiTasksBase {
 					wfMessage( 'bs-reminder-create-no-actions' )->text();
 				return $oResult;
 			}
+			if ( !$canEditAll && (int)$row['rem_user_id'] !== $oUser->getId() ) {
+				$oResult->message = $oResult->errors[] =
+					wfMessage( 'bs-reminder-other-user-not-allowed' )->text();
+				return $oResult;
+			}
 			$bIsUpdate = true;
 			$iReminderId = (int)$oTaskData->id;
 		}
@@ -192,7 +205,9 @@ class ApiReminderTasks extends BSApiTasksBase {
 		} else {
 			$title = Title::newFromText( $oTaskData->page );
 		}
-		if ( !$title instanceof Title || !$title->exists() ) {
+		if ( !$title instanceof Title || !$title->exists()
+			|| !$this->services->getPermissionManager()->userCan( 'read', $oUser, $title )
+		) {
 			$oResult->message = $oResult->errors[] =
 				wfMessage( 'bs-reminder-unknown-page-msg' )->text();
 			return $oResult;
@@ -226,11 +241,7 @@ class ApiReminderTasks extends BSApiTasksBase {
 				return $oResult;
 			}
 
-			$isAllowed = $this->services->getPermissionManager()->userHasRight(
-				$oUser,
-				'remindereditall'
-			);
-			if ( !$isAllowed && $iUserId !== $iTargetUserId ) {
+			if ( !$canEditAll && $iUserId !== $iTargetUserId ) {
 				$oResult->message = $oResult->errors[] =
 					wfMessage( 'bs-reminder-other-user-not-allowed' )->text();
 				return $oResult;
@@ -301,10 +312,14 @@ class ApiReminderTasks extends BSApiTasksBase {
 			}
 		} else {
 			try {
+				$updateConds = [ 'rem_id' => $iReminderId ];
+				if ( !$canEditAll ) {
+					$updateConds['rem_user_id'] = $oUser->getId();
+				}
 				$res = $dbw->update(
 					'bs_reminder',
 					$aData,
-					[ 'rem_id' => $iReminderId ],
+					$updateConds,
 					__METHOD__
 				);
 			} catch ( DBError $e ) {
