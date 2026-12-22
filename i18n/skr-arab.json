@@ -5,10 +5,6 @@
 			"Tauqeerkhansurani"
 		]
 	},
-	"bs-reminder-special-myreminder-heading": "میݙی چتاوݨی",
-	"bs-reminder-title-edit": "چتاوݨی وچ تبدیلی کرو",
-	"bs-reminder-header-action-edit": "لکھو",
-	"bs-reminder-header-action-delete": "مٹاؤ",
 	"bs-reminder-extension-description": "ورتن آلے کوں یاد دہانیاں بݨاوݨ دا موقع ݙیندی ہے۔",
 	"reminder": "یاد دہانی",
 	"prefs-reminder": "یاد دہانی",
@@ -100,5 +96,9 @@
 	"bs-reminder-event-today-with-comment": "صفحے [$1 $2] کیتے تُہاݙی یاد دہانی اَڄ مکݨ آلی ہے۔<br><br>یاد دہانی تے تبصرہ:<br><b>$3</b>",
 	"bs-reminder-event-one-week": "صفحے [$1 $2] کیتے تُہاݙی یاد دہانی ہک ہفتے وچ مکݨ آلی ہے",
 	"bs-reminder-event-one-week-with-comment": "صفحے [$1 $2] کیتے تُہاݙی یاد دہانی ہک ہفتے وچ مکݨ آلی ہے۔<br><br>یاد دہانی تے تبصرہ:<br><b>$3</b>",
+	"bs-reminder-special-myreminder-heading": "میݙی چتاوݨی",
+	"bs-reminder-title-edit": "چتاوݨی وچ تبدیلی کرو",
+	"bs-reminder-header-action-edit": "لکھو",
+	"bs-reminder-header-action-delete": "مٹاؤ",
 	"bs-reminder-notification-generic-links-intro": "تساں ہیٹھ ݙتے لنک نال سِدھا صفحہ ݙیکھ سڳدے وے"
 }
