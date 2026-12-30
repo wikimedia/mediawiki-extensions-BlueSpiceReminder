@@ -5,12 +5,13 @@
 			"Beginneruser",
 			"FarsiNevis",
 			"Jeeputer",
+			"LProfo",
 			"McDutchie"
 		]
 	},
 	"reminder": "یادآور",
 	"prefs-reminder": "یادآور",
-	"bs-reminder-pref-DefaultReminderPeriod": "دوره پیش فرض یادآور",
+	"bs-reminder-pref-DefaultReminderPeriod": "دورهٔ پیش‌فرض یادآور",
 	"bs-reminder-menu_entry-create": "ساخت یادآور",
 	"bs-reminder-menu_entry-show": "یادآورها",
 	"bs-reminder-unknown-page-msg": "شما می‌کوشید برای صفحه‌ای یادآور ایجاد کنید که وجود ندارد.",
